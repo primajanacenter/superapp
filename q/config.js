@@ -9,7 +9,7 @@ window.PRIMAJANA_CONFIG = {
   // 2) SUPER APP: URL server terpadu + ?app=q (sama dengan API_URL di /assets/pj/pj.js). URL server Primajana Q (akun, langganan Premium, riwayat, statistik kunjungan) dari server/BACA-SAYA.md.
   //    Server ini TERPISAH dari server Primajana Stats.  Contoh: 'https://script.google.com/macros/s/XXXXXXXX/exec'
   //    Bila kosong: tanpa Area Member, tanpa Premium, tanpa statistik kunjungan.
-  serverUrl: 'https://script.google.com/macros/s/GANTI_DENGAN_ID_DEPLOYMENT/exec?app=q',
+  serverUrl: 'https://script.google.com/macros/s/AKfycbz3XEBqStwHC-VfYl2v5bqDg0GNZqHToRZVYXN0I0mjxZfklxDosT2k091-txqjZ3FHLw/exec?app=q',
 
   // 3) Batas paket Gratis untuk data milik pengguna sendiri (proyek contoh selalu tanpa batas).
   freeLimits: { projects: 1, sources: 3, words: 10000, mediaMinutes: 10 },
