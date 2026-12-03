@@ -1,6 +1,6 @@
 /** admin/finance.js: Laporan keuangan, buku besar & pengeluaran, daftar transaksi semua modul. */
 import { api, fmt } from '/assets/pj/pj.js';
-import { h, fill, toast, modal, busyButton, field, readFile, barChart, rankBars, chip, promptBox, empty } from '../ui.js';
+import { h, pending, fill, toast, modal, busyButton, field, readFile, barChart, rankBars, chip, promptBox, empty, skeleton } from '../ui.js';
 import { can } from '../state.js';
 
 const PRESETS = [['today', 'Hari ini'], ['7d', '7 hari'], ['30d', '30 hari'], ['month', 'Bulan ini'], ['year', 'Tahun ini'], ['all', 'Semua']];
@@ -31,7 +31,7 @@ async function reportView() {
   const st = { preset: 'month' };
   const wrap = h('div');
   const draw = async () => {
-    fill(wrap, h('div', { class: 'pj-loading', text: 'Menghitung…' }));
+    pending(wrap, 'dashboard');
     const d = await api('adminFinance', st);
     const t = d.totals, s = d.subscriptions, L = d.liabilities;
     const bar = periodBar(st, draw);
@@ -85,6 +85,7 @@ async function ledgerView() {
   const st = { preset: 'month', type: '', q: '' };
   const wrap = h('div');
   const draw = async () => {
+    pending(wrap, 'table');
     const d = await api('adminLedger', st);
     const sum = t => d.entries.filter(e => e.type === t && !e.void).reduce((s, e) => s + e.amount, 0);
     const bar = periodBar(st, draw);
@@ -141,6 +142,7 @@ async function trxView() {
   const st = { preset: '30d', status: '', module: '', q: '' };
   const wrap = h('div');
   const draw = async () => {
+    pending(wrap, 'table');
     const d = await api('adminTransactionsAll', st);
     const bar = periodBar(st, draw);
     bar.append(

@@ -1,11 +1,12 @@
 /** admin/projects.js: Papan proyek ala Trello/Asana (drag & drop), tersambung ke order jasa. */
 import { api, fmt } from '/assets/pj/pj.js';
-import { h, fill, toast, modal, busyButton, field, chip, icon } from '../ui.js';
+import { h, pending, fill, toast, modal, busyButton, field, chip, icon } from '../ui.js';
 
 export async function render(cur, boardId) {
   const wrap = h('div');
   let data;
   const load = async bid => {
+    pending(wrap, 'page');
     data = await api('adminBoards', { boardId: bid || boardId || '', mine: true });
     draw();
   };

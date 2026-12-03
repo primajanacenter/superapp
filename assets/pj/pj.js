@@ -9,7 +9,7 @@
  */
 export const PJ_CONFIG = {
   // Ganti dengan URL Web App server super app (Deploy → Web app, berakhiran /exec). Lihat docs/SETUP.md langkah 5.
-  API_URL: 'https://script.google.com/macros/s/AKfycbz3XEBqStwHC-VfYl2v5bqDg0GNZqHToRZVYXN0I0mjxZfklxDosT2k091-txqjZ3FHLw/exec',
+  API_URL: 'https://script.google.com/macros/s/GANTI_DENGAN_ID_DEPLOYMENT/exec',
   // OAuth Client ID "Sign in with Google" (Google Cloud Console). Harus juga ada di Script Property GOOGLE_CLIENT_ID.
   GOOGLE_CLIENT_ID: '147292358449-k4p0l3fnur271gmduq0su3lcp15l8va1.apps.googleusercontent.com',
   // Alamat aplikasi utama
@@ -54,7 +54,7 @@ export async function api(action, payload = {}, opts = {}) {
   try {
     res = await fetch(PJ_CONFIG.API_URL, {
       method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, signal: ctrl.signal, redirect: 'follow',
-      body: JSON.stringify({ action, payload, token: opts.token === undefined ? session.token() : opts.token })
+      body: JSON.stringify(Object.assign({ action, payload, token: opts.token === undefined ? session.token() : opts.token }, opts.quiet ? { _q: 1 } : {}))
     });
   } catch (e) {
     throw new ApiError('NETWORK', e.name === 'AbortError' ? 'Server terlalu lama merespons. Coba lagi.' : 'Tidak bisa terhubung ke server. Periksa koneksi internet.');

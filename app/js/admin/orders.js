@@ -1,6 +1,6 @@
 /** admin/orders.js: Kelola order jasa: beri harga, ubah status, tugaskan, unggah hasil. */
 import { api, fmt } from '/assets/pj/pj.js';
-import { h, fill, toast, modal, busyButton, field, chip } from '../ui.js';
+import { h, pending, fill, toast, modal, busyButton, field, chip } from '../ui.js';
 
 const KIND = { menunggu_harga: 'warn', menunggu_pembayaran: 'warn', perlu_detail: 'warn', baru: 'primary', dikerjakan: 'primary', revisi: 'accent', selesai: 'ok', dibatalkan: '' };
 
@@ -9,6 +9,7 @@ export async function render(cur, sub, query) {
   const wrap = h('div');
   let staff = [];
   const draw = async () => {
+    pending(wrap, 'table');
     const [d, b] = await Promise.all([api('adminServiceOrders', st), staff.length ? null : api('adminBoards', { boardId: 'order-jasa' })]);
     if (b) staff = b.staff;
     const filt = h('div', { class: 'filters' }, h('button', { 'aria-pressed': String(!st.status), text: 'Semua', onclick: () => { st.status = ''; draw(); } }),

@@ -1,6 +1,6 @@
 /** admin/settings.js: Pengaturan aplikasi, status konfigurasi, webhook Mayar, log webhook, jejak audit. */
 import { api, fmt } from '/assets/pj/pj.js';
-import { h, fill, toast, busyButton, field, chip } from '../ui.js';
+import { h, fill, toast, busyButton, field, chip, loading } from '../ui.js';
 
 export async function render() {
   const d = await api('adminSettings', {});
@@ -23,7 +23,7 @@ export async function render() {
     h('p', { class: 'small' }, 'URL: ', h('span', { class: 'code', text: d.webhookUrl })),
     h('p', { class: 'small muted', text: 'Tombol di bawah mendaftarkan URL ini ke akun Mayar Anda lewat API, lalu meminta Mayar mengirim webhook uji. Cek hasilnya di log di bawah.' }), h('div', null, reg));
 
-  const logBox = h('div', { class: 'panel stack' }, h('h3', { text: 'Log webhook terbaru' }), h('div', { class: 'pj-loading', text: 'Memuat…' }));
+  const logBox = h('div', { class: 'panel stack' }, h('h3', { text: 'Log webhook terbaru' }), loading('Memuat log webhook'));
   api('adminWebhookLog', {}).then(r => fill(logBox, h('h3', { text: 'Log webhook terbaru' }), r.items.length ? h('div', { class: 'table-wrap' }, h('table', { class: 'table' },
     h('thead', null, h('tr', null, ['Waktu', 'Event', 'Hasil', 'Ref'].map(x => h('th', { text: x })))),
     h('tbody', null, r.items.map(x => h('tr', { title: x.raw }, h('td', { text: fmt.dateTime(x.at) }), h('td', { class: 'code', text: x.event }), h('td', null, chip(x.result, /fulfilled|membership:active|already/.test(x.result) ? 'ok' : /error|unmapped|no_/.test(x.result) ? 'warn' : '')), h('td', { class: 'xsmall code', text: x.trxId || x.mayarRef }))))))

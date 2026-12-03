@@ -1,6 +1,6 @@
 /** admin/users.js: Pengguna, peran staf, hak akses manual. */
 import { api, fmt } from '/assets/pj/pj.js';
-import { h, fill, toast, modal, busyButton, field, chip, confirmBox } from '../ui.js';
+import { h, pending, fill, toast, modal, busyButton, field, chip, confirmBox } from '../ui.js';
 import { can } from '../state.js';
 
 const ROLE = { user: 'Pengguna', mentor: 'Mentor', admin_konten: 'Admin konten', admin_keuangan: 'Admin keuangan', superadmin: 'Superadmin' };
@@ -10,6 +10,7 @@ export async function render() {
   const st = { q: '', role: '', page: 0 };
   const wrap = h('div');
   const draw = async () => {
+    pending(wrap, 'table');
     const d = await api('adminUsersList', st);
     const q = h('input', { class: 'input', type: 'search', placeholder: 'Cari email, nama, HP…', value: st.q, onchange: e => { st.q = e.target.value; st.page = 0; draw(); } });
     const role = h('select', { class: 'input', onchange: e => { st.role = e.target.value; st.page = 0; draw(); } }, h('option', { value: '', text: 'Semua peran' }), Object.entries(ROLE).map(([k, l]) => h('option', { value: k, text: l, selected: st.role === k })));

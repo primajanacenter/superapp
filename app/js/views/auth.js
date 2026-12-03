@@ -1,12 +1,14 @@
 /** auth.js: halaman Masuk / Daftar / Verifikasi / Lupa sandi. */
 import { api, session, PJ_CONFIG } from '/assets/pj/pj.js';
-import { h, fill, toast, field, busyButton } from '../ui.js';
+import { h, fill, toast, field, busyButton, blockingOverlay } from '../ui.js';
 import { refreshSession } from '../state.js';
 
-function finish(res, next) {
+function finish(res, next, close) {
   session.set(res.session, res.user, res.expiresAt);
   try { localStorage.removeItem('pj.ref'); } catch { /* abaikan */ }
+  const closeOverlay = close || blockingOverlay('Menyiapkan akun Anda', 'Memuat langganan dan data terbaru');
   refreshSession().catch(() => {}).finally(() => {
+    closeOverlay();
     toast(res.isNew ? 'Selamat datang di Primajana!' : 'Berhasil masuk.', 'ok');
     const dest = next || '#/';
     if (/^#/.test(dest)) location.hash = dest; else location.href = dest;
@@ -57,8 +59,9 @@ function mountGoogle(box, next) {
     window.google.accounts.id.initialize({
       client_id: PJ_CONFIG.GOOGLE_CLIENT_ID, auto_select: true, cancel_on_tap_outside: true,
       callback: async resp => {
-        try { finish(await api('authGoogle', { idToken: resp.credential, ref: ref() }, { token: null }), next); }
-        catch (e) { toast(e.message, 'error'); }
+        const close = blockingOverlay('Memverifikasi akun Google', 'Menghubungkan ke server Primajana');
+        try { finish(await api('authGoogle', { idToken: resp.credential, ref: ref() }, { token: null }), next, close); }
+        catch (e) { close(); toast(e.message, 'error'); }
       }
     });
     requestAnimationFrame(draw);

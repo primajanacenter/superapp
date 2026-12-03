@@ -1,6 +1,6 @@
 /** main.js: shell aplikasi utama (router hash, header, tab bawah, sesi, notifikasi). */
 import { api, session, PJ_CONFIG } from '/assets/pj/pj.js';
-import { h, $, toast, loading, errorBox, iconHtml } from './ui.js';
+import { h, $, toast, errorBox, iconHtml, skeleton } from './ui.js';
 import { state, refreshSession } from './state.js';
 import { enablePush } from './push.js';
 
@@ -45,12 +45,15 @@ async function render() {
   drawChrome(match ? match.name : '');
   if (!match) { view.replaceChildren(h('div', { class: 'pj-empty' }, h('h2', { text: 'Halaman tidak ditemukan' }), h('a', { href: '#/', class: 'btn btn-primary', text: 'Ke beranda' }))); return; }
   if (NEED_LOGIN.has(match.name) && !session.get()) { location.replace('#/masuk?next=' + encodeURIComponent('#/' + path)); return; }
-  view.replaceChildren(loading());
+  // Kerangka halaman muncul bila memuat lebih dari 120 ms (menghindari kedip pada halaman yang cepat)
+  const skT = setTimeout(() => { if (seq === renderSeq) { view.replaceChildren(skeleton(skeletonKind(match.name, match.m))); view.setAttribute('aria-busy', 'true'); } }, 120);
+  window.pjNet?.start();
   try {
     const mod = await match.load();
     if (seq !== renderSeq) return;
     const node = await mod.render(match.name, match.m.slice(1), query);
     if (seq !== renderSeq) return;
+    node.classList?.add('view-enter');
     view.replaceChildren(node);
     window.scrollTo(0, 0);
     view.focus({ preventScroll: true });
@@ -58,7 +61,21 @@ async function render() {
     if (seq !== renderSeq) return;
     if (e.code === 'UNAUTHENTICATED') { location.replace('#/masuk?next=' + encodeURIComponent('#/' + path)); return; }
     view.replaceChildren(errorBox(e, render));
+  } finally {
+    clearTimeout(skT);
+    view.removeAttribute('aria-busy');
+    window.pjNet?.done();
   }
+}
+
+const TABLE_ADMIN = new Set(['buku-besar', 'transaksi', 'produk', 'pengguna', 'order']);
+function skeletonKind(name, m) {
+  if (name === 'home') return 'home';
+  if (name === 'admin') return !m[1] || m[1] === 'keuangan' ? 'dashboard' : TABLE_ADMIN.has(m[1]) ? 'table' : 'page';
+  if (['lesson', 'syarat', 'privasi'].includes(name)) return 'article';
+  if (['masuk', 'akun', 'beli', 'status', 'pesan'].includes(name)) return 'form';
+  if (['akses', 'orders', 'inbox'].includes(name)) return 'table';
+  return 'page';
 }
 
 function drawChrome(active) {

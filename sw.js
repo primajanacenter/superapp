@@ -1,5 +1,5 @@
 /* sw.js: service worker aplikasi Primajana di root situs. Notifikasi push (FCM) dan cache shell sederhana. */
-const CACHE = 'pj-shell-v3';
+const CACHE = 'pj-shell-v4';
 const SHELL = ['/', '/app/css/app.css', '/assets/pj/base.css', '/assets/pj/components.css', '/assets/pj/pj.js', '/app/js/main.js', '/app/js/ui.js'];
 
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).catch(() => {})); self.skipWaiting(); });

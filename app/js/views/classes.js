@@ -1,6 +1,6 @@
 /** classes.js: daftar kelas (TKA, LPDP, SKD, kelas baru), halaman kelas, dan pemutar pelajaran. */
 import { api, session, fmt, goLogin } from '/assets/pj/pj.js';
-import { h, fill, toast, empty, chip, backLink, icon } from '../ui.js';
+import { h, fill, toast, empty, chip, backLink, icon, setBusy } from '../ui.js';
 
 export async function render(name, params, query) {
   if (name === 'course') return course(params[0]);
@@ -61,10 +61,11 @@ async function lesson(id) {
   else if (L.kind === 'video') stage = videoStage(d.body);
   else stage = h('div', { class: 'article panel', html: markdown(d.body) });
   const doneBtn = session.get() ? h('button', { class: 'btn btn-secondary btn-sm', text: 'Tandai selesai', onclick: async e => {
-    e.target.disabled = true;
-    try { await api('saveLessonProgress', { lessonId: L.lessonId, status: 'done' }); toast('Ditandai selesai.', 'ok'); e.target.textContent = 'Selesai'; } catch (err) { toast(err.message, 'error'); e.target.disabled = false; }
+    const b = e.currentTarget;
+    setBusy(b, true);
+    try { await api('saveLessonProgress', { lessonId: L.lessonId, status: 'done' }); setBusy(b, false); toast('Ditandai selesai.', 'ok'); b.textContent = 'Selesai'; b.disabled = true; } catch (err) { setBusy(b, false); toast(err.message, 'error'); }
   } }) : null;
-  if (session.get()) api('saveLessonProgress', { lessonId: L.lessonId, status: 'started' }).catch(() => {});
+  if (session.get()) api('saveLessonProgress', { lessonId: L.lessonId, status: 'started' }, { quiet: true }).catch(() => {});
   return h('div', null,
     backLink('#/kelas/' + L.courseId, L.courseTitle),
     h('div', { class: 'lesson-bar' }, h('div', null, h('div', { class: 'eyebrow', text: L.section }), h('h1', { style: { fontSize: 'var(--fs-xl)' }, text: L.title })),
@@ -106,7 +107,11 @@ function htmlStage(d) {
   };
   window.addEventListener('message', onMsg);
   window.addEventListener('hashchange', () => window.removeEventListener('message', onMsg), { once: true });
-  return frame;
+  // Penanda selama isi pelajaran dirender di dalam bingkai
+  const veil = h('div', { class: 'frame-veil', role: 'status' }, h('span', { class: 'spin-sm' }), 'Menyiapkan pelajaran');
+  const wrap = h('div', { class: 'frame-wrap' }, frame, veil);
+  frame.addEventListener('load', () => { veil.classList.add('off'); setTimeout(() => veil.remove(), 300); }, { once: true });
+  return wrap;
 }
 
 function quizStage(d) {

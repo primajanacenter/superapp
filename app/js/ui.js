@@ -135,8 +135,54 @@ export function promptBox(title, label, { value = '', type = 'text', placeholder
   });
 }
 
-export function loading(text = 'Memuat…') {
-  return h('div', { class: 'pj-loading', role: 'status' }, h('span', { class: 'pj-spinner', 'aria-hidden': 'true' }), h('span', { text }));
+/** Penanda muat untuk bagian kecil halaman: kerangka abu-abu berdenyut beserta keterangan singkat. */
+export function loading(text = 'Memuat data') {
+  return h('div', { class: 'sk-block', role: 'status', 'aria-live': 'polite' },
+    h('span', { class: 'sr-only', text }),
+    h('div', { class: 'sk-line w70' }), h('div', { class: 'sk-line w90' }), h('div', { class: 'sk-line w50' }),
+    h('div', { class: 'sk-caption' }, h('span', { class: 'spin-sm', 'aria-hidden': 'true' }), text));
+}
+
+/** Kerangka halaman penuh sesuai jenis halaman, tampil selama data diambil dari server. */
+export function skeleton(kind = 'page') {
+  const L = (w, cls = '') => h('div', { class: 'sk-line ' + w + (cls ? ' ' + cls : '') });
+  const box = (cls, ...k) => h('div', { class: 'sk-card ' + (cls || '') }, ...k);
+  const head = () => h('div', { class: 'sk-head' }, L('w20', 'sm'), L('w45', 'xl'), L('w60'));
+  let body;
+  if (kind === 'home') {
+    body = [
+      h('div', { class: 'sk-hero' }, L('w25', 'sm on-dark'), L('w40', 'xl on-dark'), h('div', { class: 'sk-hero-stats' }, [1, 2, 3].map(() => h('div', null, L('w30', 'lg on-dark'), L('w70', 'sm on-dark'))))),
+      box('sk-menu', [1, 2, 3, 4, 5, 6, 7, 8].map(() => h('div', { class: 'sk-menu-item' }, h('div', { class: 'sk-ico' }), L('w70', 'sm')))),
+      h('div', { class: 'sk-row3' }, [1, 2, 3].map(() => box('', h('div', { class: 'sk-flex' }, h('div', { class: 'sk-ico sm' }), h('div', { class: 'grow' }, L('w60'), L('w90', 'sm'), L('w70', 'sm'))))))
+    ];
+  } else if (kind === 'dashboard') {
+    body = [head(), h('div', { class: 'sk-row4' }, [1, 2, 3, 4].map(() => box('', L('w50', 'sm'), L('w70', 'xl'), L('w40', 'sm')))),
+      box('sk-chart', L('w30'), h('div', { class: 'sk-bars' }, [40, 65, 30, 80, 55, 90, 45, 70, 60, 85, 50, 75].map(v => h('span', { style: { height: v + '%' } }))))];
+  } else if (kind === 'table') {
+    body = [head(), h('div', { class: 'sk-toolbar' }, L('w20', 'pill'), L('w20', 'pill'), L('w30', 'pill')),
+      box('sk-table', [1, 2, 3, 4, 5, 6].map(() => h('div', { class: 'sk-tr' }, L('w80'), L('w60'), L('w90'), L('w50'))))];
+  } else if (kind === 'article') {
+    body = [h('div', { class: 'sk-article' }, L('w25', 'sm'), L('w70', 'xl'), L('w40', 'sm'), h('div', { class: 'sk-gap' }), ...[95, 88, 92, 70, 0, 90, 85, 94, 60].map(w => w ? L('w' + (Math.round(w / 5) * 5)) : h('div', { class: 'sk-gap' })))];
+  } else if (kind === 'form') {
+    body = [h('div', { class: 'sk-narrow' }, box('', L('w40', 'xl'), L('w70', 'sm'), h('div', { class: 'sk-gap' }), ...[1, 2, 3].map(() => [L('w25', 'sm'), L('w100', 'input')]), L('w100', 'btn')))];
+  } else {
+    body = [head(), h('div', { class: 'sk-grid' }, [1, 2, 3, 4, 5, 6].map(() => box('', L('w30', 'sm'), L('w70', 'lg'), L('w90', 'sm'), L('w60', 'sm'), L('w100', 'btn'))))];
+  }
+  return h('div', { class: 'sk-page', role: 'status', 'aria-busy': 'true', 'aria-label': 'Memuat halaman' }, body);
+}
+
+/** Lapisan layar penuh untuk proses penting (misalnya verifikasi login). Kembalikan fungsi untuk menutup. */
+export function blockingOverlay(title, desc) {
+  const el = h('div', { class: 'busy-overlay', role: 'alertdialog', 'aria-busy': 'true', 'aria-label': title },
+    h('div', { class: 'busy-card' },
+      h('div', { class: 'busy-logo' }, h('span', { class: 'busy-orbit' }), h('img', { src: '/assets/pj/primajana-mark.png', alt: '', width: 40, height: 40 })),
+      h('b', { text: title }), desc ? h('p', { text: desc }) : null,
+      h('div', { class: 'busy-track' }, h('i'))));
+  document.body.appendChild(el);
+  requestAnimationFrame(() => el.classList.add('on'));
+  window.pjNet?.start();
+  let closed = false;
+  return () => { if (closed) return; closed = true; window.pjNet?.done(); el.classList.remove('on'); setTimeout(() => el.remove(), 250); };
 }
 
 export function empty(title, desc, action, ico) {
@@ -148,14 +194,25 @@ export function errorBox(err, retry) {
     retry ? h('button', { class: 'btn btn-secondary btn-sm', style: { marginTop: '8px' }, text: 'Coba lagi', onclick: retry }) : null);
 }
 
-/** Tombol yang otomatis menampilkan status sibuk selama fn berjalan. */
+/** Tombol yang otomatis menampilkan status sibuk selama fn berjalan: label tetap, lebar tetap, pemutar di tengah. */
 export function busyButton(btn, fn) {
   return async (...a) => {
     if (btn.disabled) return;
-    const txt = btn.textContent;
-    btn.disabled = true; btn.textContent = 'Memproses…';
-    try { return await fn(...a); } catch (e) { toast(e.message, 'error'); } finally { btn.disabled = false; btn.textContent = txt; }
+    setBusy(btn, true);
+    try { return await fn(...a); } catch (e) { toast(e.message, 'error'); } finally { setBusy(btn, false); }
   };
+}
+
+/** Nyalakan/matikan status sibuk pada tombol mana pun. */
+export function setBusy(btn, on) {
+  if (!btn) return;
+  if (on) {
+    btn.disabled = true; btn.classList.add('is-busy'); btn.setAttribute('aria-busy', 'true');
+    if (!btn.querySelector(':scope > .btn-spin')) btn.appendChild(h('span', { class: 'btn-spin', 'aria-hidden': 'true' }));
+  } else {
+    btn.disabled = false; btn.classList.remove('is-busy'); btn.removeAttribute('aria-busy');
+    btn.querySelector(':scope > .btn-spin')?.remove();
+  }
 }
 
 export function field(label, input, hint) {
@@ -226,5 +283,15 @@ export function rankBars(items, format = v => v) {
 /** replaceChildren yang mengabaikan null/false (seperti h()). */
 export function fill(el, ...kids) {
   el.replaceChildren(...kids.flat(Infinity).filter(k => k !== null && k !== undefined && k !== false).map(k => k instanceof Node ? k : document.createTextNode(String(k))));
+  el.classList.remove('is-refreshing');
+  el.removeAttribute('aria-busy');
   return el;
+}
+
+/** Tandai wadah sedang memuat: kerangka bila masih kosong, atau isi lama diredupkan bila sedang memuat ulang (filter, halaman berikutnya). */
+export function pending(el, kind = 'page') {
+  if (!el) return;
+  el.setAttribute('aria-busy', 'true');
+  if (!el.firstChild) el.replaceChildren(skeleton(kind));
+  else el.classList.add('is-refreshing');
 }

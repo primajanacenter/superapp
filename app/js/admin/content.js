@@ -1,6 +1,6 @@
 /** admin/content.js: CMS: kelas, pelajaran, sunting isi, unggah, revisi, dan generator AI. */
 import { api, fmt } from '/assets/pj/pj.js';
-import { h, fill, toast, modal, busyButton, field, chip, readFile, empty } from '../ui.js';
+import { h, pending, fill, toast, modal, busyButton, field, chip, readFile, empty } from '../ui.js';
 import { markdown } from '../views/classes.js';
 
 const KIND = { html: 'Halaman HTML interaktif', article: 'Artikel (Markdown)', quiz: 'Kuis pilihan ganda', video: 'Video (YouTube/Drive)' };
@@ -9,6 +9,7 @@ export async function render() {
   const wrap = h('div');
   let open = null;
   const load = async () => {
+    pending(wrap, 'page');
     const d = await api('adminContent', {});
     fill(wrap, 
       h('div', { class: 'page-head' }, h('div', null, h('p', { class: 'eyebrow', text: 'Konten' }), h('h1', { text: 'Kelas & konten' }),

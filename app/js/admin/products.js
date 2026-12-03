@@ -1,6 +1,6 @@
 /** admin/products.js: Katalog produk & pemetaan ke produk Mayar. */
 import { api, fmt } from '/assets/pj/pj.js';
-import { h, fill, toast, modal, busyButton, field, chip } from '../ui.js';
+import { h, pending, fill, toast, modal, busyButton, field, chip } from '../ui.js';
 import { can } from '../state.js';
 
 const TYPES = { subscription: 'Langganan berdurasi', one_time: 'Sekali beli', credit: 'Kredit (mentoring)', service: 'Jasa', bundle: 'Bundel', item: 'Item satuan Siap CPNS' };
@@ -10,6 +10,7 @@ export async function render() {
   const wrap = h('div');
   let filter = '', q = '';
   const load = async () => {
+    pending(wrap, 'table');
     const d = await api('adminProducts', {});
     const mods = Object.keys(d.modules);
     const tbody = h('tbody');
