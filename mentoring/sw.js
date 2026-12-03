@@ -1,9 +1,9 @@
 /* Service worker Primajana Mentor: cache tampilan aplikasi (offline-ready) + push notification FCM. */
-const VERSION = 'pm-v4';
+const VERSION = 'pm-v5';
 const SHELL = [
-  './', 'index.html', 'manifest.webmanifest', 'css/app.css?v=4',
-  'js/config.js?v=4', 'js/core.js?v=4', 'js/pages-public.js?v=4', 'js/pages-client.js?v=4',
-  'js/pages-mentor.js?v=4', 'js/session.js?v=4', 'js/pages-admin.js?v=4',
+  './', 'index.html', 'manifest.webmanifest', 'css/app.css?v=5',
+  'js/config.js?v=5', 'js/core.js?v=5', 'js/pages-public.js?v=5', 'js/pages-client.js?v=5',
+  'js/pages-mentor.js?v=5', 'js/session.js?v=5', 'js/pages-admin.js?v=5',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/badge-72.png',
 ];
 
@@ -28,7 +28,7 @@ self.addEventListener('fetch', e => {
 
 /* ---------- Push notification (Firebase Cloud Messaging) ---------- */
 try {
-  importScripts('js/config.js?v=4');
+  importScripts('js/config.js?v=5');
   if (self.PM_CONFIG && PM_CONFIG.FIREBASE && PM_CONFIG.FIREBASE.apiKey) {
     importScripts('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js',
       'https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js');

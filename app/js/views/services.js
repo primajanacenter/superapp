@@ -17,7 +17,7 @@ async function services() { if (!servicesCache) servicesCache = await api('getSe
 async function catalog(query) {
   const data = await services();
   let cur = query.g || data.groups[0]?.name;
-  const q = h('input', { class: 'input', type: 'search', placeholder: 'Cari layanan (mis. poster, esai, HKI)…', style: { maxWidth: '360px' } });
+  const q = h('input', { class: 'input', type: 'search', placeholder: 'Cari layanan, misalnya poster, esai, HKI', style: { maxWidth: '420px', width: '100%' } });
   const filt = h('div', { class: 'filters' });
   const list = h('div', { class: 'products' });
   const draw = () => {

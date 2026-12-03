@@ -101,6 +101,7 @@ window.addEventListener('hashchange', render);
 window.addEventListener('pj:session', () => drawChrome(parseHash().path.split('/')[0] || 'home'));
 
 (async function start() {
+  labelTables();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
   // Bersihkan service worker lama dari masa aplikasi masih di /app/
   navigator.serviceWorker?.getRegistrations?.().then(rs => rs.filter(r => /\/app\/$/.test(r.scope)).forEach(r => r.unregister())).catch(() => {});
@@ -114,3 +115,17 @@ window.addEventListener('pj:session', () => drawChrome(parseHash().path.split('/
 })();
 
 export { render, PJ_CONFIG };
+
+/* Tabel responsif: di HP setiap baris tampil sebagai kartu. Label kolom diambil dari judul tabel. */
+function labelTables() {
+  const apply = root => root.querySelectorAll('table.table').forEach(tb => {
+    const heads = [...tb.querySelectorAll('thead th')].map(th => th.textContent.trim());
+    if (!heads.length) return;
+    tb.classList.add('table-cards');
+    tb.querySelectorAll('tbody tr').forEach(tr => [...tr.children].forEach((td, i) => { if (heads[i] && !td.dataset.label) td.dataset.label = heads[i]; }));
+  });
+  const view = document.getElementById('view');
+  if (!view) return;
+  let queued = false;
+  new MutationObserver(() => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; apply(view); }); }).observe(view, { childList: true, subtree: true });
+}
