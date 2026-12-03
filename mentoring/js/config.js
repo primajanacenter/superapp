@@ -14,14 +14,14 @@ var PM_CONFIG = {
 
   // Push notification (Firebase Cloud Messaging, gratis). Kosongkan apiKey jika belum dipakai.
   FIREBASE: {
-    apiKey: '',
-    authDomain: '',
-    projectId: '',
-    messagingSenderId: '',
-    appId: '',
+    apiKey: 'AIzaSyD5NcYmJRcB0hnw-PB2hKzSMsr9tFjdMfw',
+    authDomain: 'primajana-super-app.firebaseapp.com',
+    projectId: 'primajana-super-app',
+    messagingSenderId: '322908309265',
+    appId: '1:322908309265:web:57167959e896468ea76eb0',
   },
   // Firebase Console → Project settings → Cloud Messaging → Web Push certificates → Key pair
-  FIREBASE_VAPID_KEY: '',
+  FIREBASE_VAPID_KEY: 'BANTBPtdZvAmL7piPIwckR1rMZQBbeGc5IM2Za15GJrKqYNYvDdJ-f56AB2s1XzSOr_mGXVtoe2gilEW5SLjDbk',
 
   // Server STUN/TURN untuk video call. STUN Google gratis sudah cukup untuk sebagian besar jaringan.
   // Jika banyak pengguna gagal tersambung (jaringan kantor/kampus ketat), tambahkan server TURN di sini.
