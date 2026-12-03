@@ -34,7 +34,7 @@ export async function render(name, params, query) {
     gbox,
     h('div', { class: 'divider', text: 'atau dengan email' }),
     tabs, body,
-    h('p', { class: 'auth-foot' }, 'Dengan masuk, Anda menyetujui ', h('a', { href: '/siapcpns/pages/syarat.html', text: 'syarat layanan' }), ' dan ', h('a', { href: '/siapcpns/pages/privasi.html', text: 'kebijakan privasi' }), '.'));
+    h('p', { class: 'auth-foot' }, 'Dengan masuk, Anda menyetujui ', h('a', { href: '#/syarat', text: 'syarat layanan' }), ' dan ', h('a', { href: '#/privasi', text: 'kebijakan privasi' }), '.'));
   show(query.mode === 'daftar' ? 'daftar' : 'masuk');
   mountGoogle(gbox, next);
   return h('div', { class: 'auth-wrap' }, card);

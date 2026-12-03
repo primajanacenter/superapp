@@ -345,3 +345,49 @@ table { max-width: 100%; }
   .table.table-cards td[colspan]::before { content: none; }
   .table.table-cards tr.click:hover td { background: transparent; }
 }
+
+/* ================= Footer & halaman ketentuan ================= */
+.app-foot { border-top: 1px solid var(--line); background: var(--surface); font-size: 13px; color: var(--muted); }
+.app-foot .container { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 20px; padding-block: 16px; }
+.app-foot nav { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.app-foot a { color: var(--muted); text-decoration: none; font-weight: 600; }
+.app-foot a:hover { color: var(--primary); }
+@media (max-width: 860px) { .app-foot .container { justify-content: center; text-align: center; } .app-foot nav { justify-content: center; } }
+
+.legal { max-width: 1040px; margin-inline: auto; }
+.legal-head { margin-bottom: var(--sp-5); }
+.legal-head h1 { font-size: clamp(1.6rem, 4vw, 2.1rem); margin: 2px 0 6px; }
+.legal-switch { max-width: 380px; margin-top: var(--sp-4); }
+.legal-switch a { display: block; text-align: center; padding: 9px 8px; border-radius: 7px; font-weight: 650; font-size: var(--fs-sm); color: var(--muted); text-decoration: none; }
+.legal-switch a[aria-selected="true"] { background: var(--surface); color: var(--fg); box-shadow: 0 1px 2px rgba(15, 23, 42, .12); }
+.legal-grid { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: var(--sp-5); align-items: start; }
+.legal-toc { position: sticky; top: 84px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: var(--sp-4); }
+.legal-toc-title { font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+.legal-toc ol { list-style: none; margin: 0; padding: 0; counter-reset: toc; display: flex; flex-direction: column; gap: 2px; }
+.legal-toc li { counter-increment: toc; }
+.legal-toc a { display: flex; gap: 8px; padding: 6px 8px; border-radius: 8px; font-size: 13.5px; color: var(--fg); text-decoration: none; line-height: 1.35; }
+.legal-toc a::before { content: counter(toc); color: var(--muted); font-variant-numeric: tabular-nums; min-width: 16px; }
+.legal-toc a:hover { background: var(--surface-2); color: var(--primary); }
+.legal-body { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: var(--sp-6); min-width: 0; }
+.legal-sec { scroll-margin-top: 90px; }
+.legal-sec + .legal-sec { margin-top: var(--sp-5); padding-top: var(--sp-5); border-top: 1px solid var(--line); }
+.legal-sec h2 { font-size: var(--fs-lg); display: flex; align-items: center; gap: 10px; margin-bottom: var(--sp-3); }
+.legal-n { width: 28px; height: 28px; border-radius: 8px; background: var(--primary-soft); color: var(--primary); display: grid; place-items: center; font-size: 13px; font-weight: 800; flex: 0 0 auto; }
+.legal-sec p { line-height: 1.7; color: var(--fg); }
+.legal-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.legal-list li { display: grid; grid-template-columns: 34px minmax(0, 1fr); line-height: 1.7; }
+.legal-num { color: var(--muted); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; padding-top: 2px; }
+.legal-contact dl { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 8px 16px; margin: 12px 0 0; }
+.legal-contact dt { color: var(--muted); font-size: var(--fs-sm); font-weight: 600; }
+.legal-contact dd { margin: 0; overflow-wrap: anywhere; }
+@media (max-width: 860px) {
+  .legal-grid { grid-template-columns: minmax(0, 1fr); }
+  .legal-toc { position: static; }
+  .legal-toc ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr)); }
+}
+@media (max-width: 520px) {
+  .legal-body { padding: var(--sp-4); border-radius: 14px; }
+  .legal-list li { grid-template-columns: 30px minmax(0, 1fr); }
+  .legal-contact dl { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .legal-contact dd { margin-bottom: 10px; }
+}
