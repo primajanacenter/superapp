@@ -9,7 +9,7 @@ window.PRIMAJANA_CONFIG = {
   // 2) SUPER APP: URL server terpadu + ?app=stats (sama dengan API_URL di /assets/pj/pj.js). URL server Primajana (akun, langganan Premium, riwayat, statistik kunjungan) dari server/BACA-SAYA.md.
   //    Contoh: 'https://script.google.com/macros/s/XXXXXXXX/exec'
   //    Bila kosong: tanpa Area Member, tanpa Premium, tanpa statistik kunjungan.
-  serverUrl: 'https://script.google.com/macros/s/GANTI_DENGAN_ID_DEPLOYMENT/exec?app=stats',
+  serverUrl: 'https://script.google.com/macros/s/AKfycbz3XEBqStwHC-VfYl2v5bqDg0GNZqHToRZVYXN0I0mjxZfklxDosT2k091-txqjZ3FHLw/exec?app=stats',
 
   // 3) Batas baris paket gratis. Dataset sampai sekian baris (dan semua data contoh) gratis untuk semua uji dan peta.
   freeRows: 30,
