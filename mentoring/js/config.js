@@ -5,7 +5,7 @@
  */
 var PM_CONFIG = {
   // SUPER APP: URL Web App server terpadu (folder server/). HARUS SAMA dengan API_URL di /assets/pj/pj.js.
-  API_URL: 'https://script.google.com/macros/s/GANTI_DENGAN_ID_DEPLOYMENT/exec',
+  API_URL: 'https://script.google.com/macros/s/AKfycbz3XEBqStwHC-VfYl2v5bqDg0GNZqHToRZVYXN0I0mjxZfklxDosT2k091-txqjZ3FHLw/exec',
 
   // Alamat situs utama (untuk tombol "Kembali ke Primajana")
   MAIN_SITE: 'https://primajana.com/',
